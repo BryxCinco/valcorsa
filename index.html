@@ -7,6 +7,23 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='46' fill='%230c0d10' stroke='%23c9ccd1' stroke-width='7'/%3E%3Cpath d='M24 29 L38 29 L50 63 L62 29 L76 29 L50 78 Z' fill='%23e6e8eb'/%3E%3Crect x='41' y='82' width='18' height='4' rx='2' fill='%23e3120b'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://dl.polyhaven.org" crossorigin>
+<!-- start the big downloads (car + sky) the moment the HTML arrives, before any script runs.
+     Phones get the 1K sky (1.5 MB) instead of the 2K one (6 MB). -->
+<link rel="preload" as="fetch" crossorigin href="https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/CarConcept/glTF-Binary/CarConcept.glb">
+<link rel="preload" as="fetch" crossorigin href="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/orbita_2k.hdr" media="(min-width: 901px)">
+<link rel="preload" as="fetch" crossorigin href="https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/orbita_1k.hdr" media="(max-width: 900px)">
+<!-- import map must come before any module preload, or the browser cannot resolve "three" -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
+} }
+</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/RGBELoader.js">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -28,14 +45,27 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .place:focus-visible,.cta:focus-visible,.sw:focus-visible,.chip:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
 /* ---------- loader ---------- */
-#loader{position:fixed;inset:0;z-index:100;background:radial-gradient(circle at 50% 45%,#1a0a09,var(--bg) 60%);display:grid;place-items:center;transition:opacity 1s ease,visibility 1s}
+/* loading screen: the badge sits inside a progress ring that closes as the car and sky download */
+#loader{position:fixed;inset:0;z-index:100;background:radial-gradient(ellipse at 50% 42%,#16181c,#08090b 62%);display:grid;place-items:center;padding:24px;transition:opacity .8s ease,visibility .8s}
 #loader.done{opacity:0;visibility:hidden}
-#loader .mark{width:104px;height:104px;animation:pulse 1.8s ease-in-out infinite;filter:drop-shadow(0 12px 30px rgba(0,0,0,.6))}
-#loader .bar{width:220px;height:2px;background:var(--line);margin-top:28px;overflow:hidden}
-#loader .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .3s}
-#loader .pct{margin-top:14px;font-size:13px;color:var(--muted)}
-#loader .err{margin-top:14px;font-size:13px;color:var(--red2);max-width:300px;text-align:center;display:none}
-@keyframes pulse{50%{transform:scale(.95)}}
+#loader .lwrap{display:flex;flex-direction:column;align-items:center;text-align:center;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#loader.done .lwrap{transform:scale(1.06)}
+#loader .ring{position:relative;width:clamp(128px,34vw,156px);aspect-ratio:1}
+#loader .rsvg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#loader .rsvg circle{fill:none;stroke-width:2}
+#loader .rsvg .track{stroke:rgba(255,255,255,.09)}
+#loader .rsvg .prog{stroke:#e3120b;stroke-linecap:round;stroke-dasharray:351.86;stroke-dashoffset:351.86;filter:drop-shadow(0 0 6px rgba(227,18,11,.55))}
+#loader .mark{position:absolute;inset:13%;width:74%;height:74%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.65));animation:breathe 2.4s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(.965)}}
+#loader .lword{margin-top:28px;font-family:Archivo,sans-serif;font-stretch:125%;font-weight:700;font-size:14px;letter-spacing:.42em;margin-right:-.42em;color:#e9e6e1}
+#loader .lnum{margin-top:18px;font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:clamp(30px,8vw,38px);line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch}
+#loader .lnum span{font-size:.5em;color:var(--muted);margin-left:2px}
+#loader .lstat{margin-top:10px;font-size:13px;color:var(--muted);min-height:1.3em}
+#loader .lskip{margin-top:22px;font-size:14px;color:#e9e6e1;border-bottom:1px solid rgba(255,255,255,.35);padding:4px 0}
+#loader .lskip:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+#loader .lerr{margin-top:22px;display:grid;gap:14px;justify-items:center;max-width:300px}
+#loader .lerr[hidden],#loader .lskip[hidden]{display:none}
+#loader .lerr p{font-size:14px;color:#f0b4ae;line-height:1.5}
 
 /* ---------- 3D canvas + legibility overlay ---------- */
 #scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;touch-action:pan-y;cursor:grab}
@@ -336,10 +366,12 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
   #hero.stage{padding-bottom:88px}
   h2.display{margin:10px 0 12px}
   .panel p{font-size:15px;line-height:1.6}
-  #performance .big{flex-direction:row;gap:12px}
-  .stat{padding-left:10px;flex:1}
-  .stat b{font-size:clamp(28px,8vw,44px)}
-  .stat small{font-size:11px}
+  /* three stats share the width exactly (they used to push the page 24px wider than the phone) */
+  #performance .big{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stat{padding-left:10px;min-width:0}
+  .stat b{font-size:clamp(24px,7.2vw,40px)}
+  .stat b sup{font-size:.36em;margin-left:3px;top:.35em}
+  .stat small{font-size:11px;overflow-wrap:anywhere}
   .timeline div{padding:7px 0 7px 18px}.timeline div::before{top:14px}
   #rail{display:none}
   .loc{display:flex;margin:10px 0 0}
@@ -374,11 +406,16 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
   .pgrid,.nums{grid-template-columns:1fr}
   .dmeta{grid-template-columns:1fr}
   .brand span{font-size:13px;letter-spacing:.14em}
-  .brand svg{width:34px;height:38px}
+  .brand svg{width:34px;height:34px}
   .fgrid{grid-template-columns:1fr}
   .specs b{font-size:15px}.specs small{font-size:10px}
   .swatches{gap:10px}.sw{width:36px;height:36px}
-  #hero p{font-size:15px;margin-bottom:22px}
+  /* shorter hero block so the car keeps the top half of the screen to itself */
+  #hero h1{font-size:clamp(32px,9.6vw,44px);margin:12px 0 14px}
+  #hero p{font-size:14px;line-height:1.55;margin-bottom:18px}
+  #hero .btns .cta{padding:11px 16px}
+  .places{margin-top:16px}
+  .place{padding:10px 14px;font-size:13px}
 }
 @media (min-width:1600px){.stage .panel{max-width:520px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
@@ -429,12 +466,20 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
   </defs>
 </svg>
 
-<div id="loader">
-  <div style="display:flex;flex-direction:column;align-items:center">
-    <svg class="mark" viewBox="0 0 100 100"><use href="#emblem"/></svg>
-    <div class="bar"><i id="loadbar"></i></div>
-    <div class="pct" id="loadpct">Loading the road 0%</div>
-    <div class="err" id="loaderr"></div>
+<div id="loader" role="status" aria-busy="true" aria-label="Loading Valcorsa">
+  <div class="lwrap">
+    <div class="ring">
+      <svg class="rsvg" viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="56"/>
+        <circle class="prog" id="loadring" cx="60" cy="60" r="56"/>
+      </svg>
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true"><use href="#emblem"/></svg>
+    </div>
+    <div class="lword" aria-hidden="true">VALCORSA</div>
+    <div class="lnum" aria-hidden="true"><b id="loadnum">0</b><span>%</span></div>
+    <div class="lstat" id="loadpct">Connecting</div>
+    <button class="lskip" id="skipLoad" hidden>Open the site now</button>
+    <div class="lerr" id="loaderr" hidden><p></p><button class="cta red" id="retryLoad">Try again</button></div>
   </div>
 </div>
 
@@ -771,12 +816,6 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
 </dialog>
 <div id="toast"></div>
 
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"
-} }
-</script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -786,10 +825,17 @@ const CAR_URL = 'https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@mai
 const PH_MODEL = id => `https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/${id}/${id}_1k.gltf`;
 const PH_TEX = (id, file) => `https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/${id}/${file}`;
 
+const isMobile = matchMedia('(max-width: 900px)').matches;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// lite tier: phones, data-saver, or low-memory devices get a lighter scene
+const LITE = isMobile || !!(navigator.connection && navigator.connection.saveData) || (navigator.deviceMemory || 8) <= 4;
+const SKY_RES = isMobile ? '1k' : '2k';   // must match the <link rel="preload"> media queries in <head>
+const PH_SKY = id => `https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/${SKY_RES}/${id}_${SKY_RES}.hdr`;
+
 // Each road: a real 360° sky photo (far mountains / tree line), a scanned ground texture and scanned props.
 const LOCATIONS = {
   mountain: {
-    name: 'Tian Shan mountain pass', sky: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/orbita_2k.hdr',
+    name: 'Tian Shan mountain pass', sky: PH_SKY('orbita'),
     ground: PH_TEX('aerial_grass_rock', 'aerial_grass_rock_diff_1k.jpg'), exposure: 0.85, guardrail: true,
     props: [
       // closed, full-scan boulders only (open "rock face" scans looked hollow from behind)
@@ -800,7 +846,7 @@ const LOCATIONS = {
     ]
   },
   forest: {
-    name: 'Autumn forest road', sky: 'https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/autumn_road_2k.hdr',
+    name: 'Autumn forest road', sky: PH_SKY('autumn_road'),
     ground: PH_TEX('forest_leaves_02', 'forest_leaves_02_diffuse_1k.jpg'), exposure: 1.0, guardrail: false,
     props: [
       { id: 'fern_02', n: 70, side: [1, -1], z: [6.2, 22], s: [1.0, 2.0], sink: 0 },
@@ -810,19 +856,19 @@ const LOCATIONS = {
   }
 };
 
-const isMobile = matchMedia('(max-width: 900px)').matches;
-const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const PROP_SCALE = isMobile ? 0.5 : 1;   // fewer props on phones
+const PROP_SCALE = LITE ? 0.45 : 1;   // fewer scanned props on phones / low-end devices
 
 /* ================= renderer / scene ================= */
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.5 : 2));
+// phones: cap pixel ratio at 1.25 (a 3x screen would otherwise render ~2.4x more pixels for little visible gain)
+renderer.setPixelRatio(Math.min(devicePixelRatio, isMobile ? 1.25 : 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.85;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.shadowMap.enabled = true;
+// lite tier skips the shadow map pass; the contact patches + soft blob under the car still ground it
+renderer.shadowMap.enabled = !LITE;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 
@@ -840,25 +886,46 @@ Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near:
 sun.shadow.bias = -0.0004;
 scene.add(sun);
 
-/* ================= loading (car + sky + scenery, weighted by size) ================= */
-const loadbar = document.getElementById('loadbar'), loadpct = document.getElementById('loadpct');
-const progress = { car: 0, sky: 0, scenery: 0 }, WEIGHT = { car: 11.8, sky: 6.2, scenery: 8 };
+/* ================= loading screen: only the car + sky block it (weighted by MB) ================= */
+const loader = document.getElementById('loader'), loadpct = document.getElementById('loadpct');
+const loadnum = document.getElementById('loadnum'), loadring = document.getElementById('loadring');
+const RING_LEN = 2 * Math.PI * 56;
+const progress = { car: 0, sky: 0 }, WEIGHT = { car: 11.8, sky: isMobile ? 1.5 : 6.2 };
+const TOTAL_MB = WEIGHT.car + WEIGHT.sky;
+let targetPct = 0, shownPct = 0, loaderDone = false;
 function updateProgress() {
-  let p = 0, w = 0;
-  for (const k in WEIGHT) { p += progress[k] * WEIGHT[k]; w += WEIGHT[k]; }
-  p /= w;
-  loadbar.style.width = (p * 100).toFixed(0) + '%';
-  loadpct.textContent = 'Loading the road ' + (p * 100).toFixed(0) + '%';
+  let mb = 0;
+  for (const k in WEIGHT) mb += progress[k] * WEIGHT[k];
+  targetPct = Math.min(100, (mb / TOTAL_MB) * 100);
+  loadpct.textContent = targetPct >= 100 ? 'Starting the engine' : `${mb.toFixed(1)} of ${TOTAL_MB.toFixed(1)} MB`;
 }
+// the ring and number glide toward the real value instead of jumping in chunks
+(function tickLoader() {
+  if (loaderDone) return;
+  shownPct += (targetPct - shownPct) * (reduceMotion ? 1 : 0.12);
+  if (targetPct - shownPct < 0.3) shownPct = targetPct;
+  loadnum.textContent = Math.floor(shownPct);
+  loadring.style.strokeDashoffset = (RING_LEN * (1 - shownPct / 100)).toFixed(1);
+  requestAnimationFrame(tickLoader);
+})();
+function hideLoader() {
+  if (loaderDone) return;
+  loaderDone = true;
+  loader.classList.add('done');
+  loader.setAttribute('aria-busy', 'false');
+}
+// slow connection: after 12 s offer to open the site; the 3D keeps loading and fades in when ready
+setTimeout(() => { if (!loaderDone) document.getElementById('skipLoad').hidden = false; }, 12000);
+document.getElementById('skipLoad').onclick = hideLoader;
+document.getElementById('retryLoad').onclick = () => location.reload();
 const onProg = key => e => { if (e.lengthComputable) { progress[key] = e.loaded / e.total; updateProgress(); } };
 function fail(err) {
   console.error(err);
   const el = document.getElementById('loaderr');
-  el.style.display = 'block';
-  el.textContent = 'Some 3D files did not load. Check your internet connection and refresh.';
+  el.hidden = false;
+  el.querySelector('p').textContent = 'The 3D car did not finish loading. Check your connection and try again.';
 }
 const sceneryManager = new THREE.LoadingManager();
-sceneryManager.onProgress = (_, loaded, total) => { progress.scenery = loaded / total; updateProgress(); };
 // Poly Haven .gltf files reference "textures/x.jpg", but the jpgs live under Models/jpg/1k/<id>/
 sceneryManager.setURLModifier(url => url.replace(/\/Models\/gltf\/1k\/([^/]+)\/textures\/([^/?#]+)/, '/Models/jpg/1k/$1/$2'));
 const gltfLoader = new GLTFLoader(sceneryManager);
@@ -997,12 +1064,12 @@ async function applyLocation(key, tex) {
   scene.fog.color.copy(horizonColour(tex));
   renderer.toneMappingExposure = L.exposure;
   ground.material.map = await loadGroundTex(key); ground.material.needsUpdate = true;
-  const grp = await buildProps(key);
   for (const k in propGroups) if (propGroups[k].parent) scene.remove(propGroups[k]);
-  scene.add(grp);
   guardrail.visible = L.guardrail;
   document.getElementById('locName').textContent = L.name;
   currentLoc = key;
+  // scanned rocks / ferns stream in after the page is already showing; they never block the loader
+  buildProps(key).then(grp => { if (currentLoc === key && !grp.parent) { scene.add(grp); shotsStale = true; } }).catch(e => console.error(e));
 }
 
 /* ================= car ================= */
@@ -1029,7 +1096,7 @@ const contactMat = new THREE.MeshBasicMaterial({ map: aoTex, transparent: true, 
 
 Promise.all([loadSky('mountain', onProg('sky')), roadReady]).then(async ([tex]) => {
   await applyLocation('mountain', tex);
-  progress.scenery = 1; ready.sky = true; progress.sky = 1; updateProgress(); maybeStart();
+  ready.sky = true; progress.sky = 1; updateProgress(); maybeStart();
 }).catch(fail);
 
 new GLTFLoader().load(CAR_URL, gltf => {
@@ -1158,13 +1225,14 @@ new GLTFLoader().load(CAR_URL, gltf => {
 }, onProg('car'), fail);
 
 let started = false;
-async function maybeStart() {
+// Gallery / model-card photos are rendered later, the first time the 3D canvas is hidden
+// (scrolled down to the Models section), so they never delay the first view or flicker on screen.
+let shotsStale = true, shotsDone = false;
+function maybeStart() {
   if (!ready.car || !ready.sky || started) return;
   started = true;
-  loadpct.textContent = 'Developing photos';
-  await new Promise(r => setTimeout(r, 30));
-  try { makeShots(); } catch (e) { console.error(e); }
-  document.getElementById('loader').classList.add('done');
+  targetPct = 100; updateProgress();
+  setTimeout(hideLoader, reduceMotion ? 0 : 450);   // let the ring close before the fade
 }
 
 document.querySelectorAll('.place').forEach(btn => btn.addEventListener('click', async () => {
@@ -1175,7 +1243,7 @@ document.querySelectorAll('.place').forEach(btn => btn.addEventListener('click',
   try {
     const tex = await loadSky(key);
     await applyLocation(key, tex);
-    makeShots(true);
+    shotsStale = true;   // reshoot the gallery on this road next time the canvas is off screen
   } catch (e) { fail(e); }
   btn.classList.remove('busy');
 }));
@@ -1541,6 +1609,10 @@ function frame() {
   hint.style.opacity = scrollY > 80 || viewing ? 0 : 1;
   canvas.style.visibility = shade.style.visibility = hidden3d ? 'hidden' : 'visible';
   railDots.forEach((d, i) => d.classList.toggle('on', i === Math.round(Math.min(scrollT, keys.length - 1))));
+  if (hidden3d && started && shotsStale) {
+    shotsStale = false;
+    try { makeShots(shotsDone); shotsDone = true; } catch (e) { console.error(e); }
+  }
   if (hidden3d || !started) return;
 
   smoothT += (scrollT - smoothT) * (first ? 1 : 1 - Math.pow(0.002, dt));

@@ -30,7 +30,7 @@ Then open <http://localhost:5173>.
 
 **Any other static server works too**, for example `npx serve .` or `python -m http.server 5173`.
 
-You need an internet connection, because the car, the skies, the rocks and Three.js are loaded from their sources (about 26 MB on first load).
+You need an internet connection, because the car, the skies, the rocks and Three.js are loaded from their sources. Before the page shows, it downloads about 18 MB on desktop and 13 MB on phones (phones get a smaller sky); the rocks, ferns and gallery photos load afterwards.
 
 ## Credits
 
