@@ -313,6 +313,24 @@ fieldset.field{border:0}
 .empty{padding:40px 4px;color:var(--muted)}
 
 dialog.sheet{border:1px solid var(--line);background:var(--bg2);color:var(--ink);padding:0;width:min(620px,94vw);max-height:90vh;margin:auto}
+
+/* centered "it worked" modal */
+dialog.okmodal{margin:auto;width:min(420px,calc(100vw - 32px));border:1px solid rgba(255,255,255,.16);background:#121316;color:var(--ink);padding:36px 28px 28px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog.okmodal[open]{display:grid;justify-items:center;gap:12px;animation:okpop .45s cubic-bezier(.2,.8,.2,1.15)}
+dialog.okmodal::backdrop{background:rgba(5,5,7,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes okpop{from{opacity:0;transform:translateY(16px) scale(.94)}to{opacity:1;transform:none}}
+.okicon{width:64px;height:64px;margin-bottom:4px}
+.okicon svg{width:100%;height:100%;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.okicon circle{stroke:rgba(255,255,255,.18)}
+.okicon path{stroke:#3ecf6e;stroke-dasharray:36;stroke-dashoffset:36;animation:okdraw .5s .25s ease-out forwards}
+@keyframes okdraw{to{stroke-dashoffset:0}}
+.okbadge{font-size:12px;font-weight:600;color:var(--gold);border:1px solid rgba(241,196,83,.45);padding:3px 10px;border-radius:999px}
+dialog.okmodal h2{font-family:Archivo,sans-serif;font-stretch:115%;font-weight:800;font-size:24px}
+.okmsg{display:grid;gap:8px;color:#d5d2cc;line-height:1.6;font-size:15px}
+.okmsg .ref{font-family:Archivo,sans-serif;font-stretch:125%;letter-spacing:.06em;color:var(--gold)}
+.oknote{font-size:13px;color:var(--muted)}
+dialog.okmodal .cta{margin-top:8px;min-width:140px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.okicon path{stroke-dashoffset:0}}
 dialog.sheet::backdrop{background:rgba(0,0,0,.75)}
 .sheet .shead{display:flex;justify-content:space-between;align-items:start;gap:16px;padding:24px 24px 0}
 .sheet h2{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:24px}
@@ -809,6 +827,16 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
     <div class="vdots" id="vDots"></div>
   </div>
 </div>
+
+<!-- centered confirmation shown after any form is "sent" (test mode: nothing leaves the browser) -->
+<dialog class="okmodal" id="okDlg" aria-labelledby="okTitle" aria-describedby="okMsg">
+  <div class="okicon" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L38 19"/></svg></div>
+  <span class="okbadge">Test mode</span>
+  <h2 id="okTitle">Sent</h2>
+  <div class="okmsg" id="okMsg"></div>
+  <p class="oknote">This is a demo. Nothing was sent or saved.</p>
+  <button class="cta red" id="okClose">Done</button>
+</dialog>
 
 <dialog id="lightbox">
   <img alt="">
@@ -1717,9 +1745,11 @@ document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 const toast = document.getElementById('toast');
 document.getElementById('newsForm').onsubmit = e => {
-  e.preventDefault(); e.target.reset();
-  toast.textContent = 'You’re on the list. (Demo only: nothing was sent.)';
-  toast.classList.add('show'); setTimeout(() => toast.classList.remove('show'), 3200);
+  e.preventDefault();
+  const form = e.target, email = form.querySelector('input').value.trim();
+  showOk('You’re on the list',
+    `<p>We’ll email <strong>${esc(email)}</strong> about launches, race results and private events.</p>`,
+    () => form.reset());
 };
 
 /* ================= company pages (demo: nothing typed is sent or stored) ================= */
@@ -1798,12 +1828,27 @@ function fakeSend(form, done, message) {
     btn.disabled = true; btn.textContent = 'Sending…';
     setTimeout(() => {
       btn.disabled = false; btn.textContent = label;
-      done.innerHTML = message() + '<div><button type="button" class="cta" data-again>Send another</button></div>';
-      form.hidden = true; done.hidden = false; done.focus();
-      done.querySelector('[data-again]').onclick = () => { resetForm(form, done); form.querySelector('input, select, textarea').focus(); };
+      // build the message while the inputs still hold their values, then pop the centered modal
+      const tmp = document.createElement('div');
+      tmp.innerHTML = message();
+      const h = tmp.querySelector('h3'), title = h ? h.textContent : 'Sent';
+      if (h) h.remove();
+      const parentDlg = form.closest('dialog');
+      if (parentDlg && parentDlg.open) parentDlg.close();
+      showOk(title, tmp.innerHTML, () => resetForm(form, done));
     }, 1100);
   });
 }
+const okDlg = document.getElementById('okDlg');
+function showOk(title, html, after) {
+  document.getElementById('okTitle').textContent = title;
+  document.getElementById('okMsg').innerHTML = html;
+  okDlg.showModal();
+  document.getElementById('okClose').focus();
+  okDlg.addEventListener('close', () => { if (after) after(); }, { once: true });
+}
+document.getElementById('okClose').onclick = () => okDlg.close();
+okDlg.addEventListener('click', e => { if (e.target === okDlg) okDlg.close(); });   // click the dimmed backdrop to close
 
 /* ---- Careers ---- */
 const JOBS = [
