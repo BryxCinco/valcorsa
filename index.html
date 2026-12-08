@@ -1271,12 +1271,13 @@ new GLTFLoader().load(CAR_URL, gltf => {
 }, onProg('car'), fail);
 
 let started = false;
-// Gallery / model-card photos are rendered later, the first time the 3D canvas is hidden
-// (scrolled down to the Models section), so they never delay the first view or flicker on screen.
-let shotsStale = true, shotsDone = false;
+// Gallery, model-card and story photos are rendered from the live scene shortly after the page opens,
+// one per frame, so the cards are ready before anyone scrolls to them.
+let shotsStale = true, shotsDone = false, shotQueue = null, shotIdx = 0, shotsAt = Infinity;
 function maybeStart() {
   if (!ready.car || !ready.sky || started) return;
   started = true;
+  shotsAt = performance.now() + 1500;   // give the first view a moment before the photo shoot starts
   targetPct = 100; updateProgress();
   setTimeout(hideLoader, reduceMotion ? 0 : 450);   // let the ring close before the fade
 }
@@ -1289,7 +1290,7 @@ document.querySelectorAll('.place').forEach(btn => btn.addEventListener('click',
   try {
     const tex = await loadSky(key);
     await applyLocation(key, tex);
-    shotsStale = true;   // reshoot the gallery on this road next time the canvas is off screen
+    shotsStale = true;   // reshoot the photos on this road
   } catch (e) { fail(e); }
   btn.classList.remove('busy');
 }));
@@ -1503,50 +1504,40 @@ const SHOTS = {
   s2: { m: 7, cam: [3.4, 0.7, 2.4], look: [1.6, 0.55, 0] }
 };
 const shotURLs = {};
-function makeShots(refresh) {
-  if (!paint) return;
+// One photo per frame, rendered inside the animation frame just before the live view is drawn,
+// so the page never shows a studio frame and never stalls on a batch of renders.
+function shotJobs() {
+  const jobs = MODELS.map((m, i) => ({ id: 'm' + i, m, cam: m.shot.cam, look: m.shot.look, lights: m.lights, pod: m.kit === 'rally', w: 1000, h: 640 }));
+  for (const [id, s] of Object.entries(SHOTS))
+    jobs.push({ id, m: MODELS[s.m || 0], f: s.f, cam: s.cam, look: s.look, lights: s.lights, pod: s.lights, w: s.w || 1000, h: s.h || 640 });
+  return jobs;
+}
+function renderShot(j) {
+  const keepColor = paint.color.clone(), keepTarget = targetColor.clone(), keepYaw = car.rotation.y;
+  const prevPR = renderer.getPixelRatio(), prevSize = renderer.getSize(new THREE.Vector2());
+  const scale = isMobile ? 0.6 : 1, w = Math.round(j.w * scale), h = Math.round(j.h * scale);
+  renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+  car.rotation.y = 0; ao.rotation.z = 0;
+  applyModel(j.m, true);
+  if (j.f) applyFinish(F(j.f), true);
+  headMats.forEach(x => (x.emissiveIntensity = j.lights ? 10 : 0.3));
+  rallyLens.emissiveIntensity = j.pod ? 6 : 0.4;
+  shotCam.aspect = w / h; shotCam.updateProjectionMatrix();
+  shotCam.position.set(...j.cam); shotCam.lookAt(...j.look);
+  renderer.render(scene, shotCam);
+  shotURLs[j.id] = renderer.domElement.toDataURL('image/jpeg', 0.86);
+  // put the live car back exactly as it was
+  applyModel(activeModel, true);
+  applyFinish(currentFinish, true);
+  paint.color.copy(keepColor); targetColor.copy(keepTarget);
+  car.rotation.y = keepYaw; ao.rotation.z = keepYaw;
+  renderer.setPixelRatio(prevPR); renderer.setSize(prevSize.x, prevSize.y);
+}
+function fillShots(refresh) {
   if (refresh) {
     document.querySelectorAll('[data-shot] img').forEach(i => i.remove());
     document.getElementById('galleryGrid').innerHTML = '';
   }
-  const keepColor = paint.color.clone(), keepTarget = targetColor.clone(), keepYaw = car.rotation.y;
-  const prevPR = renderer.getPixelRatio(), prevSize = renderer.getSize(new THREE.Vector2());
-  renderer.setPixelRatio(1);
-  const scale = isMobile ? 0.6 : 1;
-  car.rotation.y = 0; ao.rotation.z = 0;
-  // one studio shot per model, with its own wheels, ride height and kit
-  MODELS.forEach((m, i) => {
-    const w = Math.round(1000 * scale), h = Math.round(640 * scale);
-    renderer.setSize(w, h, false);
-    applyModel(m, true);
-    headMats.forEach(x => (x.emissiveIntensity = m.lights ? 10 : 0.3));
-    rallyLens.emissiveIntensity = m.kit === 'rally' ? 6 : 0.4;
-    shotCam.aspect = w / h; shotCam.updateProjectionMatrix();
-    shotCam.position.set(...m.shot.cam); shotCam.lookAt(...m.shot.look);
-    renderer.render(scene, shotCam);
-    shotURLs['m' + i] = renderer.domElement.toDataURL('image/jpeg', 0.86);
-  });
-  for (const [id, s] of Object.entries(SHOTS)) {
-    const w = Math.round((s.w || 1000) * scale), h = Math.round((s.h || 640) * scale);
-    renderer.setSize(w, h, false);
-    applyModel(MODELS[s.m || 0], true);
-    if (s.f) applyFinish(F(s.f), true);
-    headMats.forEach(m => (m.emissiveIntensity = s.lights ? 10 : 0.3));
-    rallyLens.emissiveIntensity = s.lights ? 6 : 0.4;
-    shotCam.aspect = w / h; shotCam.updateProjectionMatrix();
-    shotCam.position.set(...s.cam); shotCam.lookAt(...s.look);
-    renderer.render(scene, shotCam);
-    shotURLs[id] = renderer.domElement.toDataURL('image/jpeg', 0.86);
-  }
-  applyModel(activeModel, true);
-  applyFinish(currentFinish, true);
-  if (refresh) { paint.color.copy(keepColor); targetColor.copy(keepTarget); }
-  headMats.forEach(m => (m.emissiveIntensity = 0.3));
-  car.rotation.y = keepYaw;
-  renderer.setPixelRatio(prevPR); renderer.setSize(prevSize.x, prevSize.y);
-  fillShots(refresh);
-}
-function fillShots(refresh) {
   document.querySelectorAll('[data-shot]').forEach(el => {
     const url = shotURLs[el.dataset.shot]; if (!url) return;
     const img = new Image(); img.alt = ''; img.src = url; img.onload = () => img.classList.add('ok');
@@ -1650,7 +1641,7 @@ let lightsOn = false;
 document.getElementById('lightsBtn').onclick = e => { lightsOn = !lightsOn; e.currentTarget.classList.toggle('on', lightsOn); e.currentTarget.setAttribute('aria-pressed', lightsOn); };
 
 /* ================= 3D model viewer ================= */
-let viewing = false, vIndex = 0, vDrive = true, vRotate = true, lastCard = null;
+let viewing = false, vIndex = 0, vDrive = false, vRotate = true, lastCard = null;
 // viewer camera orbit: the car keeps driving dead straight while the camera circles it
 let orbit = 0, orbitVel = 0;
 let pageOpen = null;
@@ -1690,7 +1681,7 @@ function showModel(i) {
 function setChip(id, on) { const b = document.getElementById(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
 function openViewer(i, fromEl) {
   lastCard = fromEl || null;
-  viewing = true; vDrive = !reduceMotion; vRotate = !reduceMotion; orbit = 0; orbitVel = 0;
+  viewing = true; vDrive = false; vRotate = !reduceMotion;   // calm start: the camera circles a parked car, Drive is one tap away orbit = 0; orbitVel = 0;
   setChip('vDrive', vDrive); setChip('vRotate', vRotate);
   showModel(i);
   viewer.hidden = false;
@@ -1765,9 +1756,12 @@ function frame() {
   });
   const [a0, a1] = ALT[currentLoc] || ALT.mountain;
   put('alt', Math.round((a0 + (a1 - a0) * climb) / 5) * 5, v => (altEl.textContent = v.toLocaleString('en')));
-  if (hidden3d && started && shotsStale) {
-    shotsStale = false;
-    try { makeShots(shotsDone); shotsDone = true; } catch (e) { console.error(e); }
+  if (started && paint && !viewing && performance.now() > shotsAt) {
+    if (!shotQueue && shotsStale) { shotsStale = false; shotQueue = shotJobs(); shotIdx = 0; }
+    if (shotQueue) {
+      try { renderShot(shotQueue[shotIdx++]); } catch (e) { console.error(e); shotIdx = shotQueue.length; }
+      if (shotIdx >= shotQueue.length) { shotQueue = null; fillShots(shotsDone); shotsDone = true; }
+    }
   }
   if (hidden3d || !started) { fpsStart = 0; return; }
 

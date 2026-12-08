@@ -11,7 +11,7 @@ The car drives along a mountain pass or a forest road, the scenery moves past it
 - **Scroll-driven camera.** The camera moves through hero, design, performance, configure and heritage shots.
 - **Road book.** The section rail is a small switchback map of the pass. A dot climbs the hairpins as you scroll, and the altimeter next to the speedometer climbs with it.
 - **Eight models.** GT, Perla, Opaca, Corsa, Sterrato, Notte, Azzurra and Bronzo. Each has its own paint, roof, wheels, calipers and ride height. The Corsa adds a carbon aero kit. The Sterrato sits 7 cm higher and has a roof light pod, mud flaps and a skid plate.
-- **3D model viewer.** It shows stats, comparison bars and Drive, Rotate camera and Next buttons. Drive and Rotate work together: the car drives straight down the road while the camera circles it. You can also drag to move the camera.
+- **3D model viewer.** It shows stats, comparison bars and Drive, Rotate camera and Next buttons. It opens with the camera circling the parked car. Turn on Drive and the car drives straight down the road while the camera keeps circling it. You can also drag to move the camera.
 - **Configurator.** You can pick from ten finishes, including matte grey, and toggle the headlights.
 - **Gallery.** The photos are rendered in the browser from the live scene.
 - **About, Careers, Dealers and Contact pages.** Their forms validate input and show a confirmation. This is a demo, so nothing is sent or saved.
