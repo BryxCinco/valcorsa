@@ -24,20 +24,25 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/loaders/RGBELoader.js">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:ital,wdth,wght@0,100..150,500..900;1,100..150,500..900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0a0a0b; --bg2:#121214; --ink:#f4f2ee; --muted:#9a9894; --line:rgba(255,255,255,.14);
-  --red:#e3120b; --red2:#ff3b2f; --gold:#f1c453; --gutter:clamp(16px,6vw,96px);
+  /* Asfalto (graphite road), Neve (snow), Arancio (the hero car's paint), Ghiaccio (ice, secondary text) */
+  --bg:#13171c; --bg2:#1b2027; --ink:#eef1f3; --muted:#98a2ad; --line:rgba(238,241,243,.14);
+  --red:#ff5a14; --red2:#ff7a3d; --gold:#b9cad8; --snow:#e8ecef; --gutter:clamp(16px,6vw,96px);
+  --display:Anybody,'Arial Narrow',sans-serif;
 }
+/* light "showroom" sections re-scope the same tokens */
+.light{--bg:#ffffff;--bg2:#f4f6f8;--ink:#161a1f;--muted:#5b6570;--line:rgba(22,26,31,.13);--gold:#a33a00;--red2:#c9430a;background:var(--snow)!important;color:var(--ink)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font-family:Barlow,system-ui,sans-serif;font-size:17px;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
-.display{font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;letter-spacing:-.01em;text-transform:uppercase;line-height:.92}
-.eyebrow{font-size:15px;letter-spacing:.01em;color:var(--gold);font-weight:600}
+.display{font-family:var(--display);font-stretch:132%;font-weight:850;font-style:italic;letter-spacing:-.025em;line-height:.94}
+.eyebrow{font-size:15px;color:var(--gold);font-weight:500}
+.eyebrow b{font-family:var(--display);font-style:italic;font-weight:800;color:var(--red);margin-right:6px}
 .places{display:inline-flex;margin-top:22px;border:1px solid rgba(255,255,255,.3);background:rgba(10,10,11,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 .place{padding:11px 18px;font-size:14px;color:#e6e2dc;transition:background .25s,color .25s;min-height:44px}
 .place.on{background:var(--ink);color:#141414}
@@ -54,11 +59,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #loader .rsvg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 #loader .rsvg circle{fill:none;stroke-width:2}
 #loader .rsvg .track{stroke:rgba(255,255,255,.09)}
-#loader .rsvg .prog{stroke:#e3120b;stroke-linecap:round;stroke-dasharray:351.86;stroke-dashoffset:351.86;filter:drop-shadow(0 0 6px rgba(227,18,11,.55))}
+#loader .rsvg .prog{stroke:#ff5a14;stroke-linecap:round;stroke-dasharray:351.86;stroke-dashoffset:351.86;filter:drop-shadow(0 0 6px rgba(255,90,20,.5))}
 #loader .mark{position:absolute;inset:13%;width:74%;height:74%;filter:drop-shadow(0 10px 24px rgba(0,0,0,.65));animation:breathe 2.4s ease-in-out infinite}
 @keyframes breathe{50%{transform:scale(.965)}}
-#loader .lword{margin-top:28px;font-family:Archivo,sans-serif;font-stretch:125%;font-weight:700;font-size:14px;letter-spacing:.42em;margin-right:-.42em;color:#e9e6e1}
-#loader .lnum{margin-top:18px;font-family:Archivo,sans-serif;font-stretch:125%;font-weight:800;font-size:clamp(30px,8vw,38px);line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch}
+#loader .lword{margin-top:28px;font-family:var(--display);font-stretch:132%;font-weight:700;font-size:14px;letter-spacing:.42em;margin-right:-.42em;color:#e9e6e1}
+#loader .lnum{margin-top:18px;font-family:var(--display);font-stretch:132%;font-weight:800;font-size:clamp(30px,8vw,38px);line-height:1;font-variant-numeric:tabular-nums;min-width:3.2ch}
 #loader .lnum span{font-size:.5em;color:var(--muted);margin-left:2px}
 #loader .lstat{margin-top:10px;font-size:13px;color:var(--muted);min-height:1.3em}
 #loader .lskip{margin-top:22px;font-size:14px;color:#e9e6e1;border-bottom:1px solid rgba(255,255,255,.35);padding:4px 0}
@@ -79,15 +84,15 @@ nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:cent
 nav.solid{background:rgba(10,10,11,.85);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding-top:10px;padding-bottom:10px;border-color:var(--line)}
 .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
 .brand svg{width:40px;height:40px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
-.brand span{font-family:Archivo;font-stretch:125%;font-weight:700;letter-spacing:.34em;font-size:15px;white-space:nowrap;margin-right:-.34em}
-.links{display:flex;gap:clamp(18px,2.4vw,34px);font-size:13px;letter-spacing:.14em;text-transform:uppercase}
+.brand span{font-family:var(--display);font-stretch:132%;font-weight:700;letter-spacing:.34em;font-size:15px;white-space:nowrap;margin-right:-.34em}
+.links{display:flex;gap:clamp(18px,2.4vw,34px);font-size:16px;font-weight:500}
 .links a{position:relative;opacity:.9}
 .links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--red);transition:width .3s}
 .links a:hover{opacity:1}.links a:hover::after{width:100%}
-.cta{border:1px solid var(--ink);padding:11px 20px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;transition:background .3s,color .3s;display:inline-block;white-space:nowrap}
+.cta{border:1.5px solid var(--ink);padding:12px 22px;font-size:16px;font-weight:600;transition:background .25s,color .25s,border-color .25s;display:inline-block;white-space:nowrap;border-radius:3px}
 .cta:hover{background:var(--ink);color:var(--bg)}
-.cta.red{background:var(--red);border-color:var(--red);color:#fff}
-.cta.red:hover{background:#fff;border-color:#fff;color:var(--red)}
+.cta.red{background:var(--red);border-color:var(--red);color:#1a0a02}
+.cta.red:hover{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .burger{display:none;width:44px;height:44px;position:relative;margin-right:-8px}
 .burger i{position:absolute;left:10px;right:10px;height:2px;background:var(--ink);transition:.3s}
 .burger i:nth-child(1){top:14px}.burger i:nth-child(2){top:21px}.burger i:nth-child(3){top:28px}
@@ -95,13 +100,13 @@ body.menu-open .burger i:nth-child(1){top:21px;transform:rotate(45deg)}
 body.menu-open .burger i:nth-child(2){opacity:0}
 body.menu-open .burger i:nth-child(3){top:21px;transform:rotate(-45deg)}
 #mobileMenu{position:fixed;inset:0;z-index:45;background:rgba(10,10,11,.97);display:flex;flex-direction:column;justify-content:center;padding:0 24px;gap:18px;opacity:0;visibility:hidden;transition:.4s}
-#mobileMenu a{font-family:Archivo;font-stretch:125%;font-weight:800;font-size:clamp(26px,8vw,40px);text-transform:uppercase}
+#mobileMenu a{font-family:var(--display);font-stretch:132%;font-weight:800;font-size:clamp(26px,8vw,40px);font-style:italic}
 body.menu-open #mobileMenu{opacity:1;visibility:visible}
 
 /* ---------- scroll sections over 3D ---------- */
 main{position:relative;z-index:2}
 .stage{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:120px var(--gutter);pointer-events:none}
-.stage .panel{pointer-events:auto;max-width:440px;background:rgba(10,10,11,.74);border:1px solid var(--line);padding:30px}
+.stage .panel{pointer-events:auto;max-width:440px;background:rgba(19,23,28,.8);border-left:3px solid var(--red);padding:30px 30px 30px 28px;border-radius:0 4px 4px 0}
 .stage.right{justify-content:flex-end}
 .stage.bottom{align-items:flex-end;padding-bottom:12vh}
 .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
@@ -109,15 +114,16 @@ main{position:relative;z-index:2}
 .reveal.d1{transition-delay:.12s}.reveal.d2{transition-delay:.24s}.reveal.d3{transition-delay:.36s}
 
 #hero .panel{max-width:820px;background:none;border:0;padding:0}
-#hero h1{font-size:clamp(40px,8.2vw,124px);margin:18px 0 26px;text-shadow:0 4px 40px rgba(0,0,0,.5)}
+#hero h1{font-size:clamp(40px,5.6vw,96px);margin:16px 0 22px;text-shadow:0 4px 40px rgba(0,0,0,.5)}
 #hero p{color:#ece8e2;max-width:430px;line-height:1.6;margin-bottom:30px;text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .loc{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#ece8e2;margin-left:16px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 .loc i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 4px rgba(227,18,11,.25)}
 .btns{display:flex;gap:14px;flex-wrap:wrap}
-.speedo{position:fixed;right:var(--gutter);bottom:26px;z-index:3;display:flex;align-items:baseline;gap:8px;font-family:Archivo;font-stretch:125%;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,0,.6)}
-.speedo b{font-size:30px;font-weight:800;min-width:2.4ch;text-align:right}
-.speedo small{font-size:12px;color:#d8d4ce}
-.scrollhint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:#ece8e2;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .4s}
+.speedo{position:fixed;right:clamp(16px,4vw,48px);top:96px;z-index:3;display:grid;grid-template-columns:auto auto;align-items:baseline;gap:0 8px;font-family:var(--display);font-stretch:132%;transition:opacity .4s;text-shadow:0 2px 10px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.speedo b{font-size:34px;font-weight:850;font-style:italic;min-width:2.4ch;text-align:right}
+.speedo small{font-family:Barlow,sans-serif;font-size:14px;color:#dfe5ea}
+.speedo .alt{font-size:15px;font-weight:700;font-style:italic;text-align:right;color:#dfe5ea}
+.scrollhint{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:3;font-size:14px;color:#ece8e2;display:flex;flex-direction:column;align-items:center;gap:10px;transition:opacity .4s}
 .scrollhint i{width:1px;height:40px;background:linear-gradient(var(--red),transparent);animation:drip 1.6s ease-in-out infinite}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
@@ -125,12 +131,12 @@ h2.display{font-size:clamp(32px,4.6vw,66px);margin:14px 0 18px}
 .panel p{color:#d5d2cc;line-height:1.7}
 .specs{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);margin-top:24px;border:1px solid var(--line)}
 .specs div{background:rgba(10,10,11,.6);padding:14px 12px}
-.specs b{display:block;font-family:Archivo;font-stretch:125%;font-size:20px;font-weight:800}
+.specs b{display:block;font-family:var(--display);font-stretch:132%;font-size:20px;font-weight:800}
 .specs small{color:var(--muted);font-size:12px}
 
 #performance .big{display:flex;flex-direction:column;gap:16px;margin-top:6px}
 .stat{border-left:2px solid var(--red);padding-left:18px}
-.stat b{font-family:Archivo;font-stretch:125%;font-weight:900;font-size:clamp(40px,5vw,76px);line-height:1}
+.stat b{font-family:var(--display);font-stretch:132%;font-weight:900;font-size:clamp(40px,5vw,76px);line-height:1}
 .stat b sup{font-size:.32em;color:var(--red2);margin-left:6px;vertical-align:top;position:relative;top:.6em}
 .stat small{display:block;color:var(--muted);font-size:13px;margin-top:6px}
 
@@ -139,17 +145,17 @@ h2.display{font-size:clamp(32px,4.6vw,66px);margin:14px 0 18px}
 .sw:hover{transform:scale(1.08)}
 .sw.active{outline-color:var(--ink)}
 .sw.matte{background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 2px,transparent 2px 5px)!important}
-.swname{font-family:Archivo;font-stretch:125%;font-weight:700;letter-spacing:.06em;font-size:16px;min-height:20px}
+.swname{font-family:var(--display);font-stretch:132%;font-weight:700;letter-spacing:.06em;font-size:16px;min-height:20px}
 .toggles{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);padding:10px 16px;font-size:13px;background:rgba(10,10,11,.5);transition:.25s;min-height:40px}
-.chip.on{border-color:var(--red);background:var(--red);color:#fff}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
 .draghint{margin-top:18px;font-size:13px;color:var(--muted);display:flex;align-items:center;gap:10px}
 .draghint svg{width:22px;height:22px;stroke:var(--muted);flex-shrink:0}
 
 .timeline{margin-top:22px;border-left:1px solid var(--line)}
 .timeline div{padding:11px 0 11px 22px;position:relative}
 .timeline div::before{content:"";position:absolute;left:-5px;top:18px;width:9px;height:9px;background:var(--red);border-radius:50%}
-.timeline b{font-family:Archivo;font-stretch:125%;font-weight:800;margin-right:10px}
+.timeline b{font-family:var(--display);font-stretch:132%;font-weight:800;margin-right:10px}
 .timeline span{color:#d5d2cc;font-size:14px}
 
 /* ---------- solid sections ---------- */
@@ -179,7 +185,7 @@ body.viewing #rail,body.viewing .scrollhint{opacity:0!important}
 .vstats{display:grid;gap:16px}
 .vrow{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:4px 12px}
 .vrow dt{color:var(--muted);font-size:13px}
-.vrow dd b{font-family:Archivo;font-stretch:125%;font-weight:800;font-size:28px}
+.vrow dd b{font-family:var(--display);font-stretch:132%;font-weight:800;font-size:28px}
 .vrow dd span{color:var(--muted);font-size:13px}
 .vrow .bar{grid-column:1/-1;height:3px;background:rgba(255,255,255,.12)}
 .vrow .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .7s cubic-bezier(.2,.7,.2,1)}
@@ -193,7 +199,7 @@ body.viewing #rail,body.viewing .scrollhint{opacity:0!important}
 .card .shot{aspect-ratio:16/10;overflow:hidden}
 .card:hover .shot img{transform:scale(1.05)}
 .card .body{padding:24px}
-.card h3{font-family:Archivo;font-stretch:125%;font-weight:800;font-size:22px;text-transform:uppercase}
+.card h3{font-family:var(--display);font-stretch:112%;font-weight:800;font-size:21px;font-style:italic;letter-spacing:-.01em}
 .card p{color:var(--muted);font-size:14px;line-height:1.6;margin:8px 0 18px}
 .card .meta{display:flex;justify-content:space-between;font-size:13px;border-top:1px solid var(--line);padding-top:14px}
 .card .meta b{color:var(--red2)}
@@ -205,8 +211,8 @@ body.viewing #rail,body.viewing .scrollhint{opacity:0!important}
 .gallery figure .shot{position:absolute;inset:0}
 .gallery figure:hover img{transform:scale(1.06)}
 .gallery figcaption{position:absolute;left:0;right:0;bottom:0;padding:40px 16px 14px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:13px;display:flex;justify-content:space-between;gap:10px}
-.gallery figcaption b{font-family:Archivo;font-stretch:125%;font-weight:800;letter-spacing:.04em}
-.gallery figcaption span{color:var(--gold)}
+.gallery figcaption b{font-family:var(--display);font-stretch:132%;font-weight:800;letter-spacing:.04em}
+.gallery figcaption{color:#fff}.gallery figcaption span{color:#ffd2bd}
 
 dialog#lightbox{border:0;padding:0;background:transparent;max-width:min(1200px,94vw);margin:auto;color:var(--ink)}
 dialog#lightbox::backdrop{background:rgba(0,0,0,.9)}
@@ -216,11 +222,13 @@ dialog#lightbox::backdrop{background:rgba(0,0,0,.9)}
 
 .stories{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px}
 .story{position:relative;min-height:300px;border:1px solid var(--line);padding:26px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;cursor:pointer}
-.story::before{content:"";position:absolute;inset:0;background:var(--g);transition:transform .8s cubic-bezier(.2,.7,.2,1);z-index:0}
-.story:hover::before{transform:scale(1.06)}
-.story>*{position:relative;z-index:1}
+.story>.shot{position:absolute;inset:0;z-index:0}
+.story>.shot img{transition:opacity .8s,transform .9s cubic-bezier(.2,.7,.2,1)}
+.story:hover>.shot img{transform:scale(1.05)}
+.story::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(19,23,28,0) 35%,rgba(19,23,28,.92))}
+.story>*:not(.shot){position:relative;z-index:2}
 .story small{font-size:13px;color:var(--gold)}
-.story h4{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:clamp(18px,2vw,22px);margin-top:10px;line-height:1.15;text-transform:uppercase}
+.story h4{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:clamp(18px,2vw,22px);margin-top:10px;line-height:1.15;font-style:italic}
 
 footer{position:relative;z-index:2;background:#060607;border-top:1px solid var(--line);padding:80px var(--gutter) 30px;padding-bottom:max(30px,env(safe-area-inset-bottom))}
 .fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
@@ -235,9 +243,18 @@ footer{position:relative;z-index:2;background:#060607;border-top:1px solid var(-
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,140px);background:var(--ink);color:var(--bg);padding:14px 22px;font-size:14px;z-index:90;transition:transform .5s cubic-bezier(.2,.7,.2,1);width:max-content;max-width:calc(100vw - 32px)}
 #toast.show{transform:translate(-50%,0)}
 
-#rail{position:fixed;right:clamp(12px,2vw,28px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:14px;transition:opacity .4s}
-#rail a{width:8px;height:8px;border-radius:50%;border:1px solid var(--ink);opacity:.6;transition:.3s}
-#rail a.on{background:var(--red);border-color:var(--red);opacity:1;transform:scale(1.3)}
+/* road book: the page is a climb up a switchback pass, one hairpin per section */
+#rail{position:fixed;left:clamp(10px,1.6vw,26px);top:50%;transform:translateY(-50%);z-index:20;width:44px;height:280px;transition:opacity .4s;filter:drop-shadow(0 2px 6px rgba(0,0,0,.55))}
+#rail svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#rail .rd{fill:none;stroke:rgba(238,241,243,.32);stroke-width:5;stroke-linejoin:round;stroke-linecap:round}
+#rail .rl{fill:none;stroke:#eef1f3;stroke-width:1;stroke-dasharray:3 4}
+#rail .me{fill:var(--red);stroke:#13171c;stroke-width:2}
+#rail a{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;display:grid;place-items:center;border-radius:50%}
+#rail a i{width:16px;height:16px;border-radius:50%;background:#13171c;border:1.5px solid rgba(238,241,243,.7);font:italic 800 9px/13px var(--display);color:#eef1f3;text-align:center;transition:background .3s,border-color .3s}
+#rail a.on i{background:var(--ink);color:#13171c;border-color:var(--ink)}
+#rail a span{position:absolute;left:32px;white-space:nowrap;font-size:14px;background:rgba(19,23,28,.85);padding:4px 9px;border-radius:3px;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s;pointer-events:none}
+#rail a:hover span,#rail a:focus-visible span{opacity:1;transform:none}
+#rail a:focus-visible{outline:2px solid var(--gold)}
 
 /* ---------- company pages (About, Careers, Dealers, Contact) ---------- */
 .page{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:pagein .5s cubic-bezier(.2,.7,.2,1)}
@@ -252,17 +269,17 @@ footer{position:relative;z-index:2;background:#060607;border-top:1px solid var(-
 .pwrap{max-width:1120px;margin:0 auto;padding:clamp(40px,7vw,96px) clamp(16px,4vw,48px) 96px}
 .phead h1{font-size:clamp(40px,7vw,92px);margin:12px 0 20px;outline:none}
 .lede{font-size:clamp(17px,1.6vw,20px);line-height:1.6;color:#d8d4ce;max-width:62ch}
-h2.sec{font-family:Archivo;font-stretch:120%;font-weight:800;font-size:clamp(24px,2.6vw,34px);text-transform:uppercase;margin:72px 0 20px}
+h2.sec{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:clamp(24px,2.6vw,34px);font-style:italic;margin:72px 0 20px}
 .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .tile{border:1px solid var(--line);padding:24px;background:var(--bg2)}
-.tile h3{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:19px;margin-bottom:8px}
+.tile h3{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:19px;margin-bottom:8px}
 .tile p{color:var(--muted);line-height:1.6;font-size:15px}
 .nums{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:48px}
 .nums div{background:var(--bg);padding:22px}
-.nums b{display:block;font-family:Archivo;font-stretch:125%;font-weight:800;font-size:clamp(28px,3.4vw,44px)}
+.nums b{display:block;font-family:var(--display);font-stretch:132%;font-weight:800;font-size:clamp(28px,3.4vw,44px)}
 .nums small{color:var(--muted);font-size:13px}
 .person{display:flex;gap:16px;align-items:center}
-.avatar{flex:0 0 56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:Archivo;font-stretch:125%;font-weight:800;background:linear-gradient(135deg,#5a120c,#c0140e);color:#fff}
+.avatar{flex:0 0 56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-stretch:132%;font-weight:800;background:linear-gradient(135deg,#5a120c,#c0140e);color:#fff}
 .person b{display:block;font-size:16px}.person span{color:var(--muted);font-size:14px}
 .pcta{display:flex;gap:14px;flex-wrap:wrap;margin-top:56px}
 
@@ -288,9 +305,9 @@ fieldset.field{border:0}
 .form .cta{justify-self:start;cursor:pointer}
 .form .cta[disabled]{opacity:.6;cursor:progress}
 .success{border:1px solid rgba(241,196,83,.45);background:rgba(241,196,83,.06);padding:28px;display:grid;gap:12px}
-.success h3{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:22px}
+.success h3{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:22px}
 .success p{color:#d5d2cc;line-height:1.6}
-.success .ref{font-family:Archivo;font-stretch:125%;letter-spacing:.06em;color:var(--gold)}
+.success .ref{font-family:var(--display);font-stretch:132%;letter-spacing:.06em;color:var(--gold)}
 
 .tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:36px 0 18px}
 .tools .chip[aria-pressed="true"]{border-color:var(--red);background:var(--red);color:#fff}
@@ -325,15 +342,15 @@ dialog.okmodal::backdrop{background:rgba(5,5,7,.72);backdrop-filter:blur(6px);-w
 .okicon path{stroke:#3ecf6e;stroke-dasharray:36;stroke-dashoffset:36;animation:okdraw .5s .25s ease-out forwards}
 @keyframes okdraw{to{stroke-dashoffset:0}}
 .okbadge{font-size:12px;font-weight:600;color:var(--gold);border:1px solid rgba(241,196,83,.45);padding:3px 10px;border-radius:999px}
-dialog.okmodal h2{font-family:Archivo,sans-serif;font-stretch:115%;font-weight:800;font-size:24px}
+dialog.okmodal h2{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:24px}
 .okmsg{display:grid;gap:8px;color:#d5d2cc;line-height:1.6;font-size:15px}
-.okmsg .ref{font-family:Archivo,sans-serif;font-stretch:125%;letter-spacing:.06em;color:var(--gold)}
+.okmsg .ref{font-family:var(--display);font-stretch:132%;letter-spacing:.06em;color:var(--gold)}
 .oknote{font-size:13px;color:var(--muted)}
 dialog.okmodal .cta{margin-top:8px;min-width:140px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.okicon path{stroke-dashoffset:0}}
 dialog.sheet::backdrop{background:rgba(0,0,0,.75)}
 .sheet .shead{display:flex;justify-content:space-between;align-items:start;gap:16px;padding:24px 24px 0}
-.sheet h2{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:24px}
+.sheet h2{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:24px}
 .sheet .sub{color:var(--muted);font-size:14px;margin-top:4px}
 .sheet .sbody{padding:20px 24px 24px}
 .xbtn{width:40px;height:40px;position:relative;flex-shrink:0}
@@ -350,7 +367,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.75)}
 .ddetail{border:1px solid var(--line);background:var(--bg2)}
 .dmap{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#101216}
 .dinfo{padding:24px;display:grid;gap:18px}
-.dinfo h3{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:24px}
+.dinfo h3{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:24px}
 .dmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;font-size:14px;color:#d5d2cc;line-height:1.6}
 .dmeta small{display:block;color:var(--muted);font-size:13px}
 .tags{display:flex;gap:8px;flex-wrap:wrap}
@@ -358,7 +375,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.75)}
 
 .contact{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;margin-top:40px;align-items:start}
 .cside{display:grid;gap:28px}
-.cside h3{font-family:Archivo;font-stretch:115%;font-weight:800;font-size:18px;margin-bottom:8px}
+.cside h3{font-family:var(--display);font-stretch:118%;font-weight:800;font-size:18px;margin-bottom:8px}
 .cside p{color:#d5d2cc;line-height:1.7;font-size:15px}
 details.faq{border-bottom:1px solid var(--line)}
 details.faq summary{cursor:pointer;list-style:none;padding:16px 28px 16px 0;font-weight:600;position:relative}
@@ -516,10 +533,19 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
   <a href="#design">Design</a><a href="#performance">Performance</a><a href="#configure">Configure</a><a href="#models">Models</a><a href="#gallery">Gallery</a><a href="#about">About</a><a href="#careers">Careers</a><a href="#dealers">Dealers</a><a href="#contact">Contact</a>
 </div>
 
-<div id="rail">
-  <a href="#hero" aria-label="Hero"></a><a href="#design" aria-label="Design"></a><a href="#performance" aria-label="Performance"></a><a href="#configure" aria-label="Configure"></a><a href="#heritage" aria-label="Heritage"></a>
-</div>
-<div class="speedo" id="speedo" aria-hidden="true"><b id="kmh">0</b><small>km/h</small></div>
+<nav id="rail" aria-label="Sections, climbing the pass">
+  <svg viewBox="0 0 44 280" aria-hidden="true">
+    <path class="rd" id="railPath" d="M30 268 L10 202 L34 136 L10 70 L30 8"/>
+    <path class="rl" d="M30 268 L10 202 L34 136 L10 70 L30 8"/>
+    <circle class="me" id="railCar" r="5" cx="30" cy="268"/>
+  </svg>
+  <a href="#hero" style="left:30px;top:268px" aria-label="Start: the valley"><i>S</i><span>Start</span></a>
+  <a href="#design" style="left:10px;top:202px" aria-label="Hairpin 4: Design"><i>4</i><span>Design</span></a>
+  <a href="#performance" style="left:34px;top:136px" aria-label="Hairpin 3: Performance"><i>3</i><span>Performance</span></a>
+  <a href="#configure" style="left:10px;top:70px" aria-label="Hairpin 2: Configure"><i>2</i><span>Configure</span></a>
+  <a href="#heritage" style="left:30px;top:8px" aria-label="Hairpin 1: Heritage, the summit"><i>1</i><span>Summit: Heritage</span></a>
+</nav>
+<div class="speedo" id="speedo" aria-hidden="true"><b id="kmh">0</b><small>km/h</small><span class="alt" id="alt">1,180</span><small>m above sea</small></div>
 <div class="scrollhint" id="scrollhint">Scroll<i></i></div>
 
 <main>
@@ -541,7 +567,7 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
 
   <section class="stage" id="design" data-key>
     <div class="panel">
-      <div class="eyebrow reveal">Design</div>
+      <div class="eyebrow reveal"><b>4</b>Design</div>
       <h2 class="display reveal d1">Sculpted<br>by air</h2>
       <p class="reveal d2">A single uninterrupted line runs from nose to tail. Every surface is shaped in the wind tunnel first and the studio second.</p>
       <div class="specs reveal d3">
@@ -554,7 +580,7 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
 
   <section class="stage right" id="performance" data-key>
     <div class="panel">
-      <div class="eyebrow reveal">Performance</div>
+      <div class="eyebrow reveal"><b>3</b>Performance</div>
       <h2 class="display reveal d1">Pure<br>velocity</h2>
       <div class="big">
         <div class="stat reveal d1"><b data-count="830">0</b><b style="display:inline"><sup>CV</sup></b><small>Hybrid V8</small></div>
@@ -566,7 +592,7 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
 
   <section class="stage" id="configure" data-key>
     <div class="panel">
-      <div class="eyebrow reveal">Configure</div>
+      <div class="eyebrow reveal"><b>2</b>Configure</div>
       <h2 class="display reveal d1">Make it<br>yours</h2>
       <div class="swatches reveal d2" id="swatches"></div>
       <div class="swname reveal d2" id="swname">Arancio</div>
@@ -582,7 +608,7 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
 
   <section class="stage right" id="heritage" data-key>
     <div class="panel">
-      <div class="eyebrow reveal">Heritage</div>
+      <div class="eyebrow reveal"><b>1</b>Heritage, at the summit</div>
       <h2 class="display reveal d1">Sixty years<br>of racing</h2>
       <div class="timeline reveal d2">
         <div><b>1964</b><span>First win at the Circuito delle Colline</span></div>
@@ -593,24 +619,15 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
     </div>
   </section>
 
-  <section class="solid" id="models">
+  <section class="solid light" id="models">
     <header>
-      <div><div class="eyebrow reveal">The range</div><h2 class="display reveal d1">Models</h2></div>
+      <div><div class="eyebrow reveal">Eight builds of one car</div><h2 class="display reveal d1">The Tempesta range</h2></div>
       <a href="#gallery" class="cta reveal">View gallery</a>
     </header>
-    <div class="cards">
-      <article class="card reveal" data-model="0" tabindex="0" role="button" aria-label="View Tempesta GT in 3D"><div class="shot" data-shot="m0"></div>
-        <div class="body"><h3>Tempesta GT</h3><p>The flagship. Hybrid V8, Arancio clearcoat, silver wheels.</p><div class="meta"><span>830 cv</span><b>View in 3D</b></div></div></article>
-      <article class="card reveal d1" data-model="1" tabindex="0" role="button" aria-label="View Tempesta Perla in 3D"><div class="shot" data-shot="m1"></div>
-        <div class="body"><h3>Tempesta Perla</h3><p>Pearl paint that shifts colour in the light, gold wheels.</p><div class="meta"><span>830 cv</span><b>View in 3D</b></div></div></article>
-      <article class="card reveal d2" data-model="2" tabindex="0" role="button" aria-label="View Tempesta Opaca in 3D"><div class="shot" data-shot="m2"></div>
-        <div class="body"><h3>Tempesta Opaca</h3><p>Matte grey, blacked-out trim and wheels, lowered.</p><div class="meta"><span>860 cv</span><b>View in 3D</b></div></div></article>
-      <article class="card reveal d3" data-model="3" tabindex="0" role="button" aria-label="View Tempesta Corsa in 3D"><div class="shot" data-shot="m3"></div>
-        <div class="body"><h3>Tempesta Corsa</h3><p>Track edition with a carbon wing, splitter and skirts. 199 cars.</p><div class="meta"><span>940 cv</span><b>View in 3D</b></div></div></article>
-    </div>
+    <div class="cards" id="modelCards"></div>
   </section>
 
-  <section class="solid" id="gallery" style="background:var(--bg)">
+  <section class="solid light" id="gallery">
     <header>
       <div><div class="eyebrow reveal">Gallery</div><h2 class="display reveal d1">On location</h2></div>
       <p class="reveal" style="color:var(--muted);max-width:340px;font-size:14px;line-height:1.6">Every finish, shot on the road the car is driving now. Switch the road at the top of the page to reshoot. Tap a photo to see it full size.</p>
@@ -621,13 +638,13 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
   <section class="solid" id="stories">
     <header><div><div class="eyebrow reveal">Stories</div><h2 class="display reveal d1">Latest</h2></div></header>
     <div class="stories">
-      <article class="story reveal" style="--g:linear-gradient(160deg,rgba(227,18,11,.55),rgba(10,10,11,.95) 70%),repeating-linear-gradient(115deg,#1a1a1c 0 2px,#111 2px 22px)">
+      <article class="story reveal"><div class="shot" data-shot="s0" aria-hidden="true"></div>
         <small>Racing</small><h4>Endurance season finale: a one-two finish after 24 hours</h4>
       </article>
-      <article class="story reveal d1" style="--g:linear-gradient(200deg,rgba(90,150,90,.4),rgba(10,10,11,.95) 70%)">
+      <article class="story reveal d1"><div class="shot" data-shot="s1" aria-hidden="true"></div>
         <small>Drive</small><h4>Sunrise on an empty mountain pass</h4>
       </article>
-      <article class="story reveal d2" style="--g:linear-gradient(180deg,rgba(241,196,83,.35),rgba(10,10,11,.95) 70%)">
+      <article class="story reveal d2"><div class="shot" data-shot="s2" aria-hidden="true"></div>
         <small>Heritage</small><h4>The story behind the V badge</h4>
       </article>
     </div>
@@ -640,7 +657,7 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
         <p style="color:var(--muted);font-size:14px;margin-top:16px;max-width:300px;line-height:1.6">Join the newsletter for launches, race results and private events.</p>
         <form class="news" id="newsForm"><input type="email" placeholder="Your email" aria-label="Email" required><button>Join</button></form>
       </div>
-      <div><h5>Models</h5><a href="#models">Tempesta GT</a><a href="#models">Tempesta Perla</a><a href="#models">Tempesta Opaca</a><a href="#gallery">Gallery</a></div>
+      <div><h5>Models</h5><div id="footModels"></div><a href="#gallery">Gallery</a></div>
       <div><h5>Racing</h5><a href="#">Endurance</a><a href="#">Corse Clienti</a><a href="#">Academy</a></div>
       <div><h5>Company</h5><a href="#about">About</a><a href="#careers">Careers</a><a href="#dealers">Dealers</a><a href="#contact">Contact</a></div>
     </div>
@@ -820,8 +837,8 @@ details.faq p{padding:0 0 18px;color:var(--muted);line-height:1.6;font-size:15px
     <dl class="vstats" id="vStats"></dl>
     <p class="vprice" id="vPrice"></p>
     <div class="vbtns">
-      <button class="chip" id="vDrive" aria-pressed="false">Drive it</button>
-      <button class="chip on" id="vRotate" aria-pressed="true">Rotate</button>
+      <button class="chip" id="vDrive" aria-pressed="false">Drive</button>
+      <button class="chip on" id="vRotate" aria-pressed="true">Rotate camera</button>
       <button class="cta red" id="vNext">Next model</button>
     </div>
     <div class="vdots" id="vDots"></div>
@@ -1106,7 +1123,7 @@ scene.add(car);
 let paint = null, paintBase = null, headMats = [], brakeMats = [];
 let paint2 = null, rimMats = [], caliperMat = null;
 // ride height / width rig: the body drops while the wheels stay planted on the asphalt
-const rig = { facing: null, baseY: 0, steers: [], lower: 0, targetLower: 0, targetWidth: 1, aero: null };
+const rig = { facing: null, baseY: 0, steers: [], lower: 0, targetLower: 0, targetWidth: 1, aero: null, rally: null };
 const wheels = [];
 let WHEEL_R = 0.53;
 const ready = { car: false, sky: false };
@@ -1246,7 +1263,8 @@ new GLTFLoader().load(CAR_URL, gltf => {
     rig.steers.push({ steer, base: steer.position.clone(), up: b.sub(a) });
   }
   rig.aero = buildAero(facing, wheels);
-  car.add(rig.aero);
+  rig.rally = buildRally(facing, wheels);
+  car.add(rig.aero, rig.rally);
   applyModel(MODELS[0], true);
 
   ready.car = true; progress.car = 1; updateProgress(); maybeStart();
@@ -1284,7 +1302,10 @@ const FINISHES = [
   { name: 'Grigio Opaco', hex: '#5b5f64', matte: true },
   { name: 'Perla', hex: '#eeeae2', irid: 1, metal: 0.3, rough: 0.25 },
   { name: 'Nero', hex: '#0d0d0f' },
-  { name: 'Rosso', hex: '#b5100c' }
+  { name: 'Rosso', hex: '#b5100c' },
+  { name: 'Blu Notte', hex: '#1b3f8f', metal: 0.75, rough: 0.28 },
+  { name: 'Bronzo', hex: '#8a5a32', metal: 0.85, rough: 0.3 },
+  { name: 'Bianco', hex: '#f1f1ee' }
 ];
 const targetColor = new THREE.Color(FINISHES[0].hex);
 let currentFinish = FINISHES[0];
@@ -1301,26 +1322,48 @@ function applyFinish(f, instant) {
 }
 
 /* ================= the model range ================= */
-// One body, four builds: paint, roof, wheels, calipers, ride height, track width and (Corsa) a carbon aero kit.
+// One body, eight builds: paint, roof, wheels, calipers, ride height, track width and a kit
+// (Corsa: carbon aero; Sterrato: raised rally build with a roof light pod and mud flaps).
 const MODELS = [
   { name: 'Tempesta GT', tag: 'The flagship grand tourer.', finish: 'Arancio', roof: '#141416',
-    rim: { hex: '#c9ccd1', metal: 1, rough: 0.22 }, caliper: '#c0140e', lower: 0, width: 1, aero: false,
-    hp: 830, accel: 2.8, top: 330, kg: 1415, price: 'From €310,000', shot: { cam: [5.0, 0.9, 4.6], look: [0.2, 0.55, 0] } },
+    rim: { hex: '#c9ccd1', metal: 1, rough: 0.22 }, caliper: '#c0140e', lower: 0, width: 1, kit: null,
+    hp: 830, accel: 2.8, top: 330, kg: 1415, price: 'From €310,000', shot: { cam: [5.0, 0.9, 4.6], look: [0.2, 0.55, 0] },
+    blurb: 'Hybrid V8, Arancio clearcoat, silver wheels.' },
   { name: 'Tempesta Perla', tag: 'Pearl paint and gold wheels, built for long drives.', finish: 'Perla', roof: '#d6d0c4',
-    rim: { hex: '#c9a04a', metal: 1, rough: 0.25 }, caliper: '#1c1c1e', lower: 0, width: 1, aero: false,
-    hp: 830, accel: 2.9, top: 325, kg: 1440, price: 'From €355,000', shot: { cam: [0.4, 0.9, 7.6], look: [0, 0.6, 0] } },
+    rim: { hex: '#c9a04a', metal: 1, rough: 0.25 }, caliper: '#1c1c1e', lower: 0, width: 1, kit: null,
+    hp: 830, accel: 2.9, top: 325, kg: 1440, price: 'From €355,000', shot: { cam: [0.4, 0.9, 7.6], look: [0, 0.6, 0] },
+    blurb: 'Pearl paint that shifts colour in the light, gold wheels.' },
   { name: 'Tempesta Opaca', tag: 'Matte grey with blacked-out trim and wheels.', finish: 'Grigio Opaco', roof: '#1b1c1e',
-    rim: { hex: '#121214', metal: 0.6, rough: 0.35 }, caliper: '#d11a10', lower: 0.015, width: 1, aero: false,
-    hp: 860, accel: 2.7, top: 335, kg: 1395, price: 'From €390,000', shot: { cam: [-5.0, 1.2, 4.4], look: [-0.2, 0.55, 0] } },
+    rim: { hex: '#121214', metal: 0.6, rough: 0.35 }, caliper: '#d11a10', lower: 0.015, width: 1, kit: null,
+    hp: 860, accel: 2.7, top: 335, kg: 1395, price: 'From €390,000', shot: { cam: [-5.0, 1.2, 4.4], look: [-0.2, 0.55, 0] },
+    blurb: 'Matte grey, blacked-out trim and wheels, lowered.' },
   { name: 'Tempesta Corsa', tag: 'The track edition. 199 cars, carbon aero kit.', finish: 'Rosso', roof: '#0a0a0b',
-    rim: { hex: '#141416', metal: 0.7, rough: 0.3 }, caliper: '#f2c230', lower: 0.035, width: 1.035, aero: true,
-    hp: 940, accel: 2.4, top: 345, kg: 1320, price: 'From €520,000', shot: { cam: [-4.8, 1.35, -4.0], look: [-0.3, 0.6, 0] } }
+    rim: { hex: '#141416', metal: 0.7, rough: 0.3 }, caliper: '#f2c230', lower: 0.035, width: 1.035, kit: 'aero',
+    hp: 940, accel: 2.4, top: 345, kg: 1320, price: 'From €520,000', shot: { cam: [-4.8, 1.35, -4.0], look: [-0.3, 0.6, 0] },
+    blurb: 'Track edition with a carbon wing, splitter and skirts. 199 cars.' },
+  { name: 'Tempesta Sterrato', tag: 'Raised for gravel. Roof lights, mud flaps, all-terrain tyres.', finish: 'Bianco', roof: '#1d4fa8',
+    rim: { hex: '#e9e9e6', metal: 0.2, rough: 0.5 }, caliper: '#1d4fa8', lower: -0.07, width: 1.04, kit: 'rally',
+    hp: 790, accel: 3.2, top: 290, kg: 1490, price: 'From €340,000', shot: { cam: [5.2, 1.5, 4.2], look: [0.2, 0.6, 0] },
+    blurb: 'Raised 7 cm with a roof light pod and mud flaps. Made for gravel passes.' },
+  { name: 'Tempesta Notte', tag: 'Gloss black, red calipers, lights always on.', finish: 'Nero', roof: '#0a0a0b',
+    rim: { hex: '#2b2420', metal: 0.9, rough: 0.3 }, caliper: '#e3120b', lower: 0.02, width: 1, kit: null, lights: true,
+    hp: 860, accel: 2.7, top: 335, kg: 1405, price: 'From €375,000', shot: { cam: [6.2, 0.55, 1.6], look: [0.6, 0.55, 0] },
+    blurb: 'Gloss black with dark bronze wheels and red calipers.' },
+  { name: 'Tempesta Azzurra', tag: 'Deep blue with a pearl roof. The quiet one.', finish: 'Blu Notte', roof: '#eeeae2',
+    rim: { hex: '#c9ccd1', metal: 1, rough: 0.2 }, caliper: '#c9ccd1', lower: 0, width: 1, kit: null,
+    hp: 830, accel: 2.9, top: 328, kg: 1430, price: 'From €325,000', shot: { cam: [-1.4, 3.6, 6.4], look: [0, 0.4, 0] },
+    blurb: 'Two-tone: Blu Notte body under a pearl roof, polished wheels.' },
+  { name: 'Tempesta Bronzo', tag: 'Bronze metallic and copper wheels. A 60th-anniversary run.', finish: 'Bronzo', roof: '#141416',
+    rim: { hex: '#b06a3b', metal: 1, rough: 0.28 }, caliper: '#141416', lower: 0.01, width: 1, kit: null,
+    hp: 850, accel: 2.8, top: 332, kg: 1420, price: 'From €410,000', shot: { cam: [-4.6, 0.8, 4.9], look: [-0.3, 0.55, 0] },
+    blurb: 'Bronze metallic, copper wheels, numbered plaque. 60 cars.' }
 ];
 let activeModel = MODELS[0];
 const roofT = new THREE.Color(), rimT = new THREE.Color(), calT = new THREE.Color();
 function applyModel(m, instant) {
   rig.targetLower = m.lower; rig.targetWidth = m.width;
-  if (rig.aero) rig.aero.visible = m.aero;
+  if (rig.aero) rig.aero.visible = m.kit === 'aero';
+  if (rig.rally) rig.rally.visible = m.kit === 'rally';
   applyFinish(F(m.finish), instant);
   roofT.set(m.roof); rimT.set(m.rim.hex); calT.set(m.caliper);
   rimMats.forEach(r => { r.metalness = m.rim.metal; r.roughness = m.rim.rough; });
@@ -1336,6 +1379,7 @@ function applyRig() {
   rig.facing.position.y = rig.baseY - rig.lower;
   for (const s of rig.steers) s.steer.position.copy(s.base).addScaledVector(s.up, rig.lower);
   if (rig.aero) rig.aero.position.y = -rig.lower;
+  if (rig.rally) rig.rally.position.y = -rig.lower;
 }
 
 // carbon fibre: 2x2 twill weave drawn on a canvas
@@ -1400,6 +1444,47 @@ function buildAero(facing, wheelList) {
   return group;
 }
 
+// Sterrato rally kit: roof light pod, mud flaps behind every wheel and a skid plate under the nose
+const rallyLens = new THREE.MeshStandardMaterial({ color: 0xfff6dc, emissive: 0xfff1cc, emissiveIntensity: 0.4, roughness: 0.15, metalness: 0 });
+function buildRally(facing, wheelList) {
+  const black = new THREE.MeshStandardMaterial({ color: 0x111214, roughness: 0.55, metalness: 0.2 });
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.9, metalness: 0 });
+  const alu = new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: 0.35, metalness: 0.9 });
+  const group = new THREE.Group(); group.visible = false;
+  const add = (geo, mat, x, y, z, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.z = rz; m.castShadow = true; group.add(m); return m; };
+  const all = []; facing.traverse(o => { if (o.isMesh) all.push(o); });   // glass included: the pod sits on the canopy
+  const rc = new THREE.Raycaster();
+  const hitY = (x, z, fromAbove, fallback) => {
+    rc.set(new THREE.Vector3(x, fromAbove ? 5 : -5, z), new THREE.Vector3(0, fromAbove ? -1 : 1, 0));
+    const h = rc.intersectObjects(all, false)[0]; return h ? h.point.y : fallback;
+  };
+  const box = new THREE.Box3().setFromObject(facing), W = box.max.z - box.min.z, xr = box.min.x, xf = box.max.x;
+  // find the roof peak along the centre line
+  let roofX = 0, roofY = 0;
+  for (let x = xr + 0.3; x < xf - 0.3; x += 0.05) { const y = hitY(x, 0, true, 0); if (y > roofY) { roofY = y; roofX = x; } }
+  // pod sits on the front of the roof, on two short feet
+  const podX = roofX + 0.32, podBase = Math.max(hitY(podX, 0.25, true, roofY), hitY(podX, -0.25, true, roofY));
+  const podY = podBase + 0.075, podW = W * 0.5;
+  add(new THREE.BoxGeometry(0.1, 0.075, podW), black, podX, podY, 0);
+  for (const s of [1, -1]) add(new THREE.BoxGeometry(0.05, 0.06, 0.04), black, podX - 0.01, podBase + 0.02, s * podW * 0.36);
+  const lensGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.03, 28), rimGeo = new THREE.CylinderGeometry(0.062, 0.062, 0.05, 28);
+  for (let i = 0; i < 4; i++) {
+    const z = (i - 1.5) * podW * 0.25;
+    add(rimGeo, black, podX + 0.05, podY + 0.005, z, Math.PI / 2);
+    add(lensGeo, rallyLens, podX + 0.07, podY + 0.005, z, Math.PI / 2);
+  }
+  // small rubber mud flaps tucked behind the rear wheels, 8 cm off the road
+  for (const w of wheelList) {
+    const p = w.pivot.getWorldPosition(new THREE.Vector3());
+    if (p.x > 0) continue;   // rear axle only
+    add(new THREE.BoxGeometry(0.01, 0.24, 0.22), rubber, p.x - WHEEL_R - 0.03, 0.08 + 0.12, p.z * 0.9);
+  }
+  // brushed aluminium skid plate under the nose
+  const nose = hitY(xf - 0.25, 0, false, 0.16);
+  add(new THREE.BoxGeometry(0.62, 0.014, W * 0.56), alu, xf - 0.3, nose - 0.02, 0, 0.12);
+  return group;
+}
+
 /* ================= in-browser photo studio ================= */
 const shotCam = new THREE.PerspectiveCamera(32, 16 / 10, 0.1, 4000);
 const F = n => FINISHES.find(f => f.name === n);
@@ -1409,7 +1494,13 @@ const SHOTS = {
   g2: { f: 'Arancio', cam: [-6.0, 0.9, -2.8], look: [0, 0.6, 0], cap: ['Tempesta GT', 'Arancio'] },
   g3: { f: 'Perla', cam: [0.2, 0.85, 7.0], look: [0, 0.6, 0], cap: ['Tempesta Perla', 'Profile'], w: 1400, h: 640 },
   g4: { f: 'Grigio Opaco', cam: [3.0, 0.5, 3.2], look: [1.2, 0.5, 0.4], cap: ['Tempesta Opaca', 'Grigio Opaco'] },
-  g5: { f: 'Nero', cam: [-4.2, 1.8, 5.0], look: [0, 0.5, 0], lights: 1, cap: ['Tempesta GT', 'Nero'] }
+  g5: { f: 'Nero', cam: [-4.2, 1.8, 5.0], look: [0, 0.5, 0], lights: 1, cap: ['Tempesta GT', 'Nero'] },
+  g6: { m: 4, cam: [4.4, 0.6, 2.6], look: [0.6, 0.75, 0], lights: 1, cap: ['Tempesta Sterrato', 'Roof pod on'] },
+  g7: { m: 3, cam: [-5.6, 0.7, 2.2], look: [-0.4, 0.6, 0], cap: ['Tempesta Corsa', 'Rear wing'] },
+  // story cards (not in the gallery): racing, a drive, heritage
+  s0: { m: 3, cam: [-7.5, 0.35, -1.2], look: [0, 0.6, 0.4], w: 1400, h: 640 },
+  s1: { m: 0, cam: [9.5, 2.6, 6.5], look: [0, 0.4, 0], lights: 1 },
+  s2: { m: 7, cam: [3.4, 0.7, 2.4], look: [1.6, 0.55, 0] }
 };
 const shotURLs = {};
 function makeShots(refresh) {
@@ -1423,23 +1514,25 @@ function makeShots(refresh) {
   renderer.setPixelRatio(1);
   const scale = isMobile ? 0.6 : 1;
   car.rotation.y = 0; ao.rotation.z = 0;
-  // one studio shot per model, with its own wheels, ride height and (Corsa) aero kit
+  // one studio shot per model, with its own wheels, ride height and kit
   MODELS.forEach((m, i) => {
     const w = Math.round(1000 * scale), h = Math.round(640 * scale);
     renderer.setSize(w, h, false);
     applyModel(m, true);
-    headMats.forEach(x => (x.emissiveIntensity = 0.3));
+    headMats.forEach(x => (x.emissiveIntensity = m.lights ? 10 : 0.3));
+    rallyLens.emissiveIntensity = m.kit === 'rally' ? 6 : 0.4;
     shotCam.aspect = w / h; shotCam.updateProjectionMatrix();
     shotCam.position.set(...m.shot.cam); shotCam.lookAt(...m.shot.look);
     renderer.render(scene, shotCam);
     shotURLs['m' + i] = renderer.domElement.toDataURL('image/jpeg', 0.86);
   });
-  applyModel(MODELS[0], true);   // gallery uses the GT build with different paints
   for (const [id, s] of Object.entries(SHOTS)) {
     const w = Math.round((s.w || 1000) * scale), h = Math.round((s.h || 640) * scale);
     renderer.setSize(w, h, false);
-    applyFinish(F(s.f), true);
+    applyModel(MODELS[s.m || 0], true);
+    if (s.f) applyFinish(F(s.f), true);
     headMats.forEach(m => (m.emissiveIntensity = s.lights ? 10 : 0.3));
+    rallyLens.emissiveIntensity = s.lights ? 6 : 0.4;
     shotCam.aspect = w / h; shotCam.updateProjectionMatrix();
     shotCam.position.set(...s.cam); shotCam.lookAt(...s.look);
     renderer.render(scene, shotCam);
@@ -1501,9 +1594,16 @@ const keys = [
 ];
 const sections = [...document.querySelectorAll('[data-key]')];
 const railDots = [...document.querySelectorAll('#rail a')];
+// section positions are measured once (and again on resize / font load), not on every frame
+let mids = [], stageEnd = 0;
+function measure() {
+  mids = sections.map(s => s.offsetTop + s.offsetHeight / 2);
+  stageEnd = sections[sections.length - 1].offsetTop;
+}
+measure();
+new ResizeObserver(measure).observe(document.querySelector('main'));
 function computeScrollT() {
   const y = scrollY + innerHeight * 0.5;
-  const mids = sections.map(s => s.offsetTop + s.offsetHeight / 2);
   if (y <= mids[0]) return 0;
   for (let i = 0; i < mids.length - 1; i++)
     if (y < mids[i + 1]) return i + (y - mids[i]) / (mids[i + 1] - mids[i]);
@@ -1521,13 +1621,15 @@ function sample(t) {
   };
 }
 
-/* ================= drag to rotate (only meaningful when parked) ================= */
+/* ================= drag: rotates the parked car, or circles the camera in the viewer ================= */
 let dragYaw = 0, yawVel = 0, dragging = false, lastX = 0, lastDrag = -1e9;
 canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId); });
 canvas.addEventListener('pointermove', e => {
   if (!dragging) return;
   const dx = e.clientX - lastX; lastX = e.clientX;
-  yawVel = dx * 0.008; dragYaw += yawVel; lastDrag = performance.now();
+  if (viewing) { orbitVel = dx * 0.008; orbit += orbitVel; }
+  else { yawVel = dx * 0.008; dragYaw += yawVel; }
+  lastDrag = performance.now();
 });
 const endDrag = () => { dragging = false; canvas.classList.remove('dragging'); };
 canvas.addEventListener('pointerup', endDrag); canvas.addEventListener('pointercancel', endDrag);
@@ -1548,9 +1650,11 @@ let lightsOn = false;
 document.getElementById('lightsBtn').onclick = e => { lightsOn = !lightsOn; e.currentTarget.classList.toggle('on', lightsOn); e.currentTarget.setAttribute('aria-pressed', lightsOn); };
 
 /* ================= 3D model viewer ================= */
-let viewing = false, vIndex = 0, vDrive = false, vRotate = true, autoYaw = 0, lastCard = null;
+let viewing = false, vIndex = 0, vDrive = true, vRotate = true, lastCard = null;
+// viewer camera orbit: the car keeps driving dead straight while the camera circles it
+let orbit = 0, orbitVel = 0;
 let pageOpen = null;
-const VIEW_KEY = { pos: new THREE.Vector3(4.9, 1.05, 5.6), look: new THREE.Vector3(0.2, 0.55, 0), speed: 0, off: -0.2 };
+const VIEW_KEY = { pos: new THREE.Vector3(4.9, 1.05, 5.6), look: new THREE.Vector3(0.2, 0.55, 0), speed: 0, off: -0.16 };
 const viewer = document.getElementById('viewer');
 const statDefs = [
   ['Power', m => m.hp.toLocaleString('en'), 'cv', m => m.hp / Math.max(...MODELS.map(x => x.hp))],
@@ -1586,8 +1690,8 @@ function showModel(i) {
 function setChip(id, on) { const b = document.getElementById(id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
 function openViewer(i, fromEl) {
   lastCard = fromEl || null;
-  viewing = true; vDrive = false; vRotate = true;
-  setChip('vDrive', false); setChip('vRotate', true);
+  viewing = true; vDrive = !reduceMotion; vRotate = !reduceMotion; orbit = 0; orbitVel = 0;
+  setChip('vDrive', vDrive); setChip('vRotate', vRotate);
   showModel(i);
   viewer.hidden = false;
   document.body.classList.add('viewing');
@@ -1603,14 +1707,22 @@ function closeViewer() {
 }
 document.getElementById('vClose').onclick = closeViewer;
 document.getElementById('vNext').onclick = () => showModel(vIndex + 1);
-document.getElementById('vDrive').onclick = () => { vDrive = !vDrive; setChip('vDrive', vDrive); if (vDrive) { vRotate = false; setChip('vRotate', false); } };
-document.getElementById('vRotate').onclick = () => { vRotate = !vRotate; setChip('vRotate', vRotate); if (vRotate) { vDrive = false; setChip('vDrive', false); } };
+// Drive and Rotate are independent: both on = the car drives straight while the camera circles it
+document.getElementById('vDrive').onclick = () => { vDrive = !vDrive; setChip('vDrive', vDrive); };
+document.getElementById('vRotate').onclick = () => { vRotate = !vRotate; setChip('vRotate', vRotate); };
 addEventListener('keydown', e => {
   if (!viewing) return;
   if (e.key === 'Escape') closeViewer();
   if (e.key === 'ArrowRight') showModel(vIndex + 1);
   if (e.key === 'ArrowLeft') showModel(vIndex - 1);
 });
+// model cards + footer links are built from MODELS, so adding a build is one entry in the list
+document.getElementById('modelCards').innerHTML = MODELS.map((m, i) => `
+  <article class="card reveal${i % 4 ? ' d' + (i % 4) : ''}" data-model="${i}" tabindex="0" role="button" aria-label="View ${m.name} in 3D">
+    <div class="shot" data-shot="m${i}"></div>
+    <div class="body"><h3>${m.name}</h3><p>${m.blurb}</p><div class="meta"><span>${m.hp} cv, ${m.accel.toFixed(1)} s</span><b>View in 3D</b></div></div>
+  </article>`).join('');
+document.getElementById('footModels').innerHTML = MODELS.map(m => `<a href="#models">${m.name}</a>`).join('');
 document.querySelectorAll('.card[data-model]').forEach(card => {
   const open = () => openViewer(+card.dataset.model, card);
   card.addEventListener('click', open);
@@ -1620,28 +1732,44 @@ document.querySelectorAll('.card[data-model]').forEach(card => {
 /* ================= render loop ================= */
 const clock = new THREE.Clock();
 let smoothT = 0, lightK = 0, first = true, speed = 0, dist = 0, wheelAngle = 0;
-let fpsFrames = 0, fpsStart = 0, qualityChecked = false;
+let fpsFrames = 0, fpsStart = 0;
 const camPos = new THREE.Vector3(), camSmooth = new THREE.Vector3(), lookSmooth = new THREE.Vector3();
 const rail = document.getElementById('rail'), hint = document.getElementById('scrollhint'), shade = document.getElementById('shade');
-const speedo = document.getElementById('speedo'), kmh = document.getElementById('kmh');
+const speedo = document.getElementById('speedo'), kmh = document.getElementById('kmh'), altEl = document.getElementById('alt');
+const railPath = document.getElementById('railPath'), railCar = document.getElementById('railCar');
+const railLen = railPath.getTotalLength();
+// metres above sea level at the start and the summit of each road
+const ALT = { mountain: [1180, 2413], forest: [420, 860] };
+// write DOM only when a value actually changes (the loop runs 60+ times a second)
+const lastVal = new Map();
+function put(key, value, apply) { if (lastVal.get(key) !== value) { lastVal.set(key, value); apply(value); } }
+const VIEW_R = Math.hypot(4.7, 5.6) * 1.15, VIEW_A0 = Math.atan2(5.6, 4.7);
 
 function frame() {
   requestAnimationFrame(frame);
-  if (pageOpen) { clock.getDelta(); return; }   // a company page covers the screen: skip the 3D work
+  if (pageOpen) { clock.getDelta(); fpsStart = 0; return; }   // a company page covers the screen: skip the 3D work
   const dt = Math.min(clock.getDelta(), 0.05), time = clock.elapsedTime;
   const scrollT = computeScrollT();
-  const pastStage = scrollY > sections[sections.length - 1].offsetTop + innerHeight * 0.6;
+  const pastStage = scrollY > stageEnd + innerHeight * 0.6;
   const hidden3d = pastStage && !viewing;
-  rail.style.opacity = viewing || pastStage ? 0 : 1;
-  speedo.style.opacity = hidden3d ? 0 : 1;
-  hint.style.opacity = scrollY > 80 || viewing ? 0 : 1;
-  canvas.style.visibility = shade.style.visibility = hidden3d ? 'hidden' : 'visible';
-  railDots.forEach((d, i) => d.classList.toggle('on', i === Math.round(Math.min(scrollT, keys.length - 1))));
+  put('rail', viewing || pastStage || scrollT < 0.3 ? '0' : '1', v => (rail.style.opacity = v));
+  put('speedo', hidden3d ? '0' : '1', v => (speedo.style.opacity = v));
+  put('hint', scrollY > 80 || viewing ? '0' : '1', v => (hint.style.opacity = v));
+  put('vis', hidden3d ? 'hidden' : 'visible', v => (canvas.style.visibility = shade.style.visibility = v));
+  put('dot', Math.round(Math.min(scrollT, keys.length - 1)), n => railDots.forEach((d, i) => d.classList.toggle('on', i === n)));
+  // road book: the red dot climbs the switchbacks, the altimeter climbs with it
+  const climb = Math.min(scrollT / (keys.length - 1), 1);
+  put('climb', climb.toFixed(3), () => {
+    const pt = railPath.getPointAtLength(railLen * climb);
+    railCar.setAttribute('cx', pt.x.toFixed(1)); railCar.setAttribute('cy', pt.y.toFixed(1));
+  });
+  const [a0, a1] = ALT[currentLoc] || ALT.mountain;
+  put('alt', Math.round((a0 + (a1 - a0) * climb) / 5) * 5, v => (altEl.textContent = v.toLocaleString('en')));
   if (hidden3d && started && shotsStale) {
     shotsStale = false;
     try { makeShots(shotsDone); shotsDone = true; } catch (e) { console.error(e); }
   }
-  if (hidden3d || !started) return;
+  if (hidden3d || !started) { fpsStart = 0; return; }
 
   smoothT += (scrollT - smoothT) * (first ? 1 : 1 - Math.pow(0.002, dt));
   const k = viewing ? VIEW_KEY : sample(smoothT);
@@ -1649,7 +1777,16 @@ function frame() {
   // camera: tracking shot that moves with the car; pull back + lift on portrait screens
   const aspect = innerWidth / innerHeight;
   const back = aspect < 1 ? 1 + (1 - aspect) * 1.9 : 1;
-  camPos.copy(k.pos).sub(k.look).multiplyScalar(back).add(k.look);
+  if (viewing) {
+    // the camera circles the car; it rises on the valley side so it looks over the guardrail
+    if (!dragging) {
+      orbit += orbitVel; orbitVel *= 0.92;
+      if (vRotate && !reduceMotion) orbit += dt * 0.32;
+    }
+    const a = VIEW_A0 + orbit, sinA = Math.sin(a);
+    camPos.set(Math.cos(a) * VIEW_R * back, 1.05 + 0.85 * Math.max(0, -sinA) + (back - 1) * 0.6, sinA * VIEW_R * back).add(k.look);
+    camPos.y -= k.look.y;
+  } else camPos.copy(k.pos).sub(k.look).multiplyScalar(back).add(k.look);
   camPos.y = Math.max(camPos.y, 0.3);
   // handheld feel: slight sway that grows with speed
   const sf = Math.min(speed / 38, 1);
@@ -1671,17 +1808,15 @@ function frame() {
   postRow.position.x = -(dist % POST_GAP);
   const grp = propGroups[currentLoc];
   if (grp) for (const o of grp.children) { o.position.x -= d; if (o.position.x < -HALF) o.position.x += SPAN; }
-  kmh.textContent = Math.round(speed * 3.6 * 2.2);
+  put('kmh', Math.round(speed * 3.6 * 2.2), v => (kmh.textContent = v));
 
   // car: parked → draggable; moving → straight with slight suspension life
   if (!dragging) {
     dragYaw += yawVel; yawVel *= 0.92;
     if (performance.now() - lastDrag > 2500 || speed > 2) dragYaw += (0 - dragYaw) * (1 - Math.pow(0.3, dt));
   }
-  // turntable spin in the viewer (only while parked), unwinding by the shortest way when it stops
-  if (viewing && vRotate && speed < 1 && !reduceMotion) autoYaw += dt * 0.45;
-  else { autoYaw = Math.atan2(Math.sin(autoYaw), Math.cos(autoYaw)); autoYaw += (0 - autoYaw) * (1 - Math.pow(0.05, dt)); }
-  car.rotation.y = dragYaw + autoYaw;
+  // the car always points down the road; in the viewer it is the camera that goes round
+  car.rotation.y = dragYaw;
   ao.rotation.z = car.rotation.y;
   // (no body bounce: moving the whole group lifted the tyres off the asphalt)
 
@@ -1697,21 +1832,24 @@ function frame() {
   rig.lower += (rig.targetLower - rig.lower) * ck;
   car.scale.z += (rig.targetWidth - car.scale.z) * ck;
   applyRig();
-  lightK += ((lightsOn ? 1 : 0) - lightK) * (1 - Math.pow(0.01, dt));
+  const lit = lightsOn || (viewing && activeModel.lights);
+  lightK += ((lit ? 1 : 0) - lightK) * (1 - Math.pow(0.01, dt));
+  rallyLens.emissiveIntensity = 0.4 + (viewing && activeModel.kit === 'rally' ? 5 : lightK * 6);
   headMats.forEach(m => (m.emissiveIntensity = 0.3 + lightK * 12));
   beamMat.opacity = lightK * 0.7;
   brakeMats.forEach(m => (m.emissiveIntensity = 1.2 + (target < speed - 1 ? 2.5 : 0)));  // brake lights glow when slowing
 
   renderer.render(scene, camera);
 
-  if (!qualityChecked) {
-    if (!fpsStart) fpsStart = performance.now();
-    fpsFrames++;
-    const el = performance.now() - fpsStart;
-    if (el > 2500) {
-      qualityChecked = true;
-      if (fpsFrames / (el / 1000) < 40 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); renderer.setSize(innerWidth, innerHeight); }
-    }
+  // adaptive quality: every 2.5 s, if the frame rate is low, render fewer pixels; last resort, drop shadows
+  if (!fpsStart) fpsStart = performance.now();
+  fpsFrames++;
+  const el = performance.now() - fpsStart;
+  if (el > 2500) {
+    const fps = fpsFrames / (el / 1000), pr = renderer.getPixelRatio(), minPR = isMobile ? 0.85 : 1;
+    if (fps < 42 && pr > minPR) { renderer.setPixelRatio(Math.max(minPR, pr - 0.25)); renderer.setSize(innerWidth, innerHeight); }
+    else if (fps < 28 && sun.castShadow) sun.castShadow = false;
+    fpsStart = performance.now(); fpsFrames = 0;
   }
 }
 requestAnimationFrame(frame);
@@ -1939,7 +2077,7 @@ function mapSVG(i, label) {
   g += `<circle cx="${cx}" cy="${cy}" r="20" fill="rgba(227,18,11,.22)"><animate attributeName="r" values="14;46;14" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="2.4s" repeatCount="indefinite"/></circle>
     <path d="M${cx} ${cy} l-13 -22 a15 15 0 1 1 26 0 z" fill="#e3120b" stroke="#fff" stroke-width="2"/><circle cx="${cx}" cy="${cy - 27}" r="5" fill="#fff"/>
     <rect x="${cx + 22}" y="${cy - 46}" width="${label.length * 9 + 24}" height="30" fill="rgba(10,10,11,.85)" stroke="rgba(255,255,255,.2)"/>
-    <text x="${cx + 34}" y="${cy - 26}" fill="#f4f2ee" font-family="Inter, sans-serif" font-size="15">${label}</text>`;
+    <text x="${cx + 34}" y="${cy - 26}" fill="#f4f2ee" font-family="Barlow, sans-serif" font-size="15">${label}</text>`;
   return `<svg class="dmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of ${label}">${g}</svg>`;
 }
 function renderDealers() {
